@@ -1,0 +1,82 @@
+import cors from "cors";
+import express from "express";
+import { rateLimit } from "express-rate-limit";
+import helmet from "helmet";
+import { env } from "./config/env.js";
+import { authenticate } from "./middleware/auth.js";
+import { errorHandler, notFoundHandler } from "./middleware/errors.js";
+import { adminRouter } from "./modules/admin.js";
+import { authRouter } from "./modules/auth.js";
+import { leaderboardsRouter } from "./modules/leaderboards.js";
+import { contractsRouter } from "./modules/contracts.js";
+import { disputesRouter, reportsRouter, safetyModerationRouter, uploadsRouter } from "./modules/safety.js";
+import { marketModerationRouter, marketplaceRouter } from "./modules/marketplace.js";
+import { accountRouter } from "./modules/account.js";
+import { academyRouter, adminContactRouter, adminFinanceRouter, adminSettingsRouter, contactRouter, orgOpsRouter, prizeActionsRouter, prizesRouter, settingsRouter } from "./modules/ops.js";
+import { networkRouter } from "./modules/network.js";
+import { availabilityRouter, calendarRouter, recruitmentRouter } from "./modules/recruitment.js";
+import { matchesRouter } from "./modules/matches.js";
+import { achievementsRouter, identityRouter, moderationRouter, tournamentAchievementsRouter, trustRouter, verificationRouter } from "./modules/identity.js";
+import { notificationsRouter } from "./modules/notifications.js";
+import { organizationsRouter } from "./modules/organizations.js";
+import { teamsRouter } from "./modules/teams.js";
+import { tournamentsRouter } from "./modules/tournaments.js";
+import { playersRouter, usersRouter } from "./modules/users.js";
+
+export function createApp() {
+  const app = express();
+  app.set("trust proxy", 1); // behind Render/Railway proxies, so rate limiting sees real client IPs
+  app.disable("x-powered-by");
+  app.use(helmet());
+  app.use(cors({ origin: env.CORS_ORIGIN.split(",").map((s) => s.trim().replace(/\/+$/, "")), credentials: false }));
+  app.use(express.json({ limit: "100kb" }));
+  app.use(rateLimit({ windowMs: 60_000, limit: env.RATE_LIMIT_MAX, standardHeaders: "draft-7", legacyHeaders: false }));
+
+  app.get("/health", (_req, res) => res.json({ status: "ok" }));
+
+  const api = express.Router();
+  api.use("/auth", rateLimit({ windowMs: 15 * 60_000, limit: env.RATE_LIMIT_AUTH_MAX, standardHeaders: "draft-7", legacyHeaders: false, skipSuccessfulRequests: true }));
+  api.use(authenticate);
+  api.use("/auth", authRouter);
+  api.use("/users", usersRouter);
+  api.use("/players", playersRouter);
+  api.use("/teams", teamsRouter);
+  api.use("/organizations", organizationsRouter);
+  api.use("/tournaments", tournamentsRouter);
+  api.use("/tournaments", prizesRouter);
+  api.use("/tournaments", tournamentAchievementsRouter);
+  api.use("/identity", identityRouter);
+  api.use("/achievements", achievementsRouter);
+  api.use("/trust", trustRouter);
+  api.use("/verification-requests", verificationRouter);
+  api.use("/moderation/market", marketModerationRouter);
+  api.use("/moderation", moderationRouter);
+  api.use("/moderation", safetyModerationRouter);
+  api.use("/marketplace", marketplaceRouter);
+  api.use("/account", accountRouter);
+  api.use("/contracts", contractsRouter);
+  api.use("/disputes", disputesRouter);
+  api.use("/reports", reportsRouter);
+  api.use("/uploads", uploadsRouter);
+  api.use("/network", networkRouter);
+  api.use("/recruitment", recruitmentRouter);
+  api.use("/availability", availabilityRouter);
+  api.use("/calendar", calendarRouter);
+  api.use("/matches", matchesRouter);
+  api.use("/leaderboards", leaderboardsRouter);
+  api.use("/notifications", notificationsRouter);
+  api.use("/admin/finance", adminFinanceRouter);
+  api.use("/admin/settings", adminSettingsRouter);
+  api.use("/admin/contact-messages", adminContactRouter);
+  api.use("/admin", adminRouter);
+  api.use("/settings", settingsRouter);
+  api.use("/contact", contactRouter);
+  api.use("/academy", academyRouter);
+  api.use("/organizations", orgOpsRouter);
+  api.use("/prizes", prizeActionsRouter);
+  app.use("/api/v1", api);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+  return app;
+}

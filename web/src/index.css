@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Noto Sans Bengali", sans-serif;
+  --font-display: "Barlow Condensed", "Noto Sans Bengali", "Arial Narrow", sans-serif;
+  --color-bg: #07070a;
+  --color-surface: #0d0d11;
+  --color-card: #111116;
+  --color-elevated: #1a1a21;
+  --color-line: #25252e;
+  --color-line-strong: #3a3a46;
+  --color-fg: #f5f5f2;
+  --color-muted: #a6a6b0;
+  --color-faint: #787884;
+  /* Brand crimson: solid fills use primary, text links use primary-hover (lighter, readable on black). */
+  --color-primary: #e0112f;
+  --color-primary-hover: #ff4d63;
+  --color-primary-deep: #b50c24;
+  --color-secondary: #ff5a36;
+  --color-silver: #d9d9e0;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #ff7a7a;
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-card: 3px;
+}
+
+@layer base {
+  h1, h2 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.02; }
+}
+
+html { color-scheme: dark; }
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: color-mix(in srgb, var(--color-primary) 55%, transparent); }
+:focus-visible { outline: 2px solid var(--color-primary-hover); outline-offset: 2px; }
+
+/* Angled corners (top-left and bottom-right). Removed on keyboard focus so the outline is not clipped. */
+.cut { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.cut:focus-visible { clip-path: none; }
+
+/* Diagonal team-kit stripes used behind hero and page headers. */
+.stripes {
+  background-image: repeating-linear-gradient(115deg, transparent 0 22px, rgb(255 255 255 / 0.028) 22px 23px);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
